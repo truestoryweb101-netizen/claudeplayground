@@ -1,12 +1,16 @@
 /**
- * App shell: hash router + adaptive navigation. Routes only exist for the Wix
- * solutions detected on the site; everything renders into #view.
+ * App shell: hash router + navigation. Stay and Porto are always present
+ * (they're the hotel's core); Shop / Book / Events / Journal appear only
+ * when the matching Wix solution is detected on the site. Everything
+ * renders into #view.
  */
 
 import { detectCapabilities } from "./capabilities.js";
 import { el, mount } from "./dom.js";
-import { SITE_NAME } from "./config.js";
+import { SITE_NAME, SITE_WORDMARK, SITE_LOCATION } from "./config.js";
 import { renderHome } from "./views/home.js";
+import { renderStay, renderRoom } from "./views/stay.js";
+import { renderPorto } from "./views/porto.js";
 import { renderShop, renderProduct, onCartChange, refreshCart, cartItemCount, openCartDrawer, closeCartDrawer } from "./views/shop.js";
 import { renderBook, renderService } from "./views/book.js";
 import { renderJournal, renderPost } from "./views/journal.js";
@@ -15,17 +19,19 @@ import { renderEvents, renderEvent } from "./views/events.js";
 const view = document.getElementById("view");
 const navHost = document.getElementById("nav");
 const brand = document.getElementById("brand");
-let capabilities = { shop: { installed: true }, book: { installed: true }, journal: { installed: true }, events: { installed: true } };
+let capabilities = { shop: { installed: false }, book: { installed: false }, journal: { installed: false }, events: { installed: false } };
 
 const NAV = [
-  { name: "shop", label: "Shop", href: "#/shop" },
-  { name: "book", label: "Book", href: "#/book" },
+  { name: "stay", label: "Stay", href: "#/stay", always: true },
+  { name: "porto", label: "Porto", href: "#/porto", always: true },
+  { name: "book", label: "Experiences", href: "#/book" },
   { name: "events", label: "Events", href: "#/events" },
   { name: "journal", label: "Journal", href: "#/journal" },
+  { name: "shop", label: "Shop", href: "#/shop" },
 ];
 
 function renderNav() {
-  const links = NAV.filter((item) => capabilities[item.name]?.installed).map((item) =>
+  const links = NAV.filter((item) => item.always || capabilities[item.name]?.installed).map((item) =>
     el("a", { class: "nav-link", href: item.href, dataset: { nav: item.name } }, item.label),
   );
   const cartBtn = capabilities.shop?.installed
@@ -61,6 +67,9 @@ function notFound() {
 
 const routes = [
   { pattern: /^#?\/?$/, handler: () => renderHome(view, capabilities) },
+  { pattern: /^#\/stay$/, handler: () => renderStay(view) },
+  { pattern: /^#\/stay\/([^/]+)$/, handler: (m) => renderRoom(view, decodeURIComponent(m[1])) },
+  { pattern: /^#\/porto$/, handler: () => renderPorto(view) },
   { pattern: /^#\/shop$/, guard: "shop", handler: () => renderShop(view) },
   { pattern: /^#\/shop\/c\/([^/]+)$/, guard: "shop", handler: (m) => renderShop(view, { categorySlug: decodeURIComponent(m[1]) }) },
   { pattern: /^#\/shop\/p\/([^/]+)$/, guard: "shop", handler: (m) => renderProduct(view, decodeURIComponent(m[1])) },
@@ -89,8 +98,12 @@ function route() {
 }
 
 async function boot() {
-  brand.textContent = SITE_NAME;
-  document.title = SITE_NAME;
+  mount(
+    brand,
+    el("span", { class: "brand-numeral" }, SITE_NAME),
+    el("span", { class: "brand-word" }, SITE_WORDMARK),
+  );
+  document.title = `${SITE_NAME} — ${SITE_WORDMARK} · ${SITE_LOCATION}`;
   mount(view, el("div", { class: "boot-loading" }, el("div", { class: "skeleton skeleton-line" }), el("div", { class: "skeleton skeleton-media" })));
 
   // Detect which Wix solutions are live before first paint of the nav/home —

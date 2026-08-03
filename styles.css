@@ -1,19 +1,23 @@
 /* ------------------------------------------------------------------------
-   Warm editorial system: ivory paper, ink text, rust accent.
-   Fraunces (display serif) + Archivo (body grotesque). No framework.
+   675 — Six Seventy Five (Boavista, Porto).
+   Charcoal ground, ivory type, gold accent — matched to the brand mark.
+   Playfair Display (didone display) + Jost (geometric body). No framework.
+
+   Token names keep their structural roles from the original build:
+   --paper = page ground, --ink = foreground text, --rust = accent.
    ------------------------------------------------------------------------ */
 
 :root {
-  --paper: #f5f0e6;
-  --paper-deep: #ece4d4;
-  --ink: #191613;
-  --ink-soft: #57503f;
-  --rust: #a6431f;
-  --rust-deep: #7f3115;
-  --hairline: #d8cfbc;
-  --ok: #3d5c3a;
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-body: "Archivo", "Helvetica Neue", sans-serif;
+  --paper: #211e19;
+  --paper-deep: #2b2721;
+  --ink: #ede7db;
+  --ink-soft: #a89f8e;
+  --rust: #a38b5f;
+  --rust-deep: #8a734a;
+  --hairline: #3b352c;
+  --ok: #8fae86;
+  --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
+  --font-body: "Jost", "Helvetica Neue", sans-serif;
   --measure: 62ch;
   --pad: clamp(1.25rem, 4vw, 3rem);
 }
@@ -950,7 +954,7 @@ section.strip.reveal { animation-delay: 0.2s; }
 /* -------------------------------------------------------------- skeletons */
 
 .skeleton {
-  background: linear-gradient(100deg, var(--paper-deep) 40%, #f3ecdd 50%, var(--paper-deep) 60%);
+  background: linear-gradient(100deg, var(--paper-deep) 40%, #332e26 50%, var(--paper-deep) 60%);
   background-size: 200% 100%;
   animation: shimmer 1.3s infinite linear;
 }
@@ -1023,4 +1027,147 @@ section.strip.reveal { animation-delay: 0.2s; }
 }
 .footer-line {
   margin: 0;
+}
+
+/* ------------------------------------------------------------- 675 brand */
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.brand-numeral {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.7rem;
+  letter-spacing: 0.02em;
+}
+.brand-word {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.58rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.hero-numeral {
+  font-weight: 500;
+  font-size: clamp(5rem, 16vw, 11rem);
+  letter-spacing: 0.01em;
+  margin-bottom: 0.5rem;
+}
+.hero-wordmark {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  margin: 0 0 1.5rem;
+}
+
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  margin: 0 0 0.25rem;
+  color: var(--ink);
+}
+.footer-brand span {
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-left: 0.6rem;
+}
+
+/* ------------------------------------------------------------ stay & rooms */
+
+.room-media {
+  aspect-ratio: 4 / 3;
+}
+.room-detail-img {
+  aspect-ratio: 4 / 3 !important;
+}
+.room-actions {
+  margin: 2rem 0 1rem;
+}
+
+.facilities {
+  margin-top: clamp(2.5rem, 6vh, 4.5rem);
+  border-top: 1px solid var(--hairline);
+  padding-top: 2rem;
+}
+.facilities-title {
+  margin-bottom: 1.5rem;
+}
+.facility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.75rem 2rem;
+}
+.facility-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+}
+.facility-name::before {
+  content: "— ";
+  color: var(--rust);
+}
+.facility-copy {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------- porto guide */
+
+.porto-head {
+  padding-top: clamp(1rem, 4vh, 2.5rem);
+}
+
+.guide {
+  display: grid;
+  gap: clamp(2rem, 6vh, 3.5rem);
+  max-width: 760px;
+  margin: 0 0 clamp(3rem, 8vh, 5rem);
+}
+.guide-block {
+  border-top: 1px solid var(--hairline);
+  padding-top: 1.5rem;
+}
+.guide-block:nth-child(even) {
+  margin-left: clamp(0rem, 8vw, 6rem);
+}
+.guide-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  margin: 0.25rem 0 0.75rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+}
+.guide-copy {
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  max-width: 58ch;
+  margin: 0;
+}
+
+.porto-banner {
+  border: 1px solid var(--hairline);
+  padding: clamp(1.75rem, 5vw, 3rem);
+  background: color-mix(in srgb, var(--paper-deep) 55%, var(--paper));
+}
+.porto-banner-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  margin: 0.25rem 0 0.75rem;
+}
+.porto-banner .section-sub {
+  margin-bottom: 1.5rem;
 }

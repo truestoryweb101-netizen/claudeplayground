@@ -1,25 +1,18 @@
 /**
- * Home: a hero plus a preview strip for each live capability. Sections render
- * only for solutions that are installed; each pulls a handful of real items.
- * If nothing is connected yet, the owner sees a setup panel pointing at the
- * Wix dashboard instead of fabricated content.
+ * Home: the 675 hero, the apartments strip (live from the Rooms CMS
+ * collection), a Porto teaser, and preview strips for any other Wix
+ * solutions the site has installed (events, journal, shop, bookings).
+ * Nothing is invented — every tile is live Wix content or an honest
+ * owner-facing setup panel.
  */
 
 import { queryProducts } from "../../rest/wix-store-catalog.js";
 import { queryServices, mediaUrl } from "../../rest/wix-bookings-services.js";
 import { queryPosts } from "../../rest/wix-blog.js";
 import { queryEvents } from "../../rest/wix-events-browse.js";
+import { fetchRooms, cmsImageUrl } from "./stay.js";
 import { el, mount, formatDate, skeleton, emptyState } from "../dom.js";
-import { SITE_NAME, SITE_TAGLINE, DASHBOARD } from "../config.js";
-
-function stripHead(index, title, href, linkLabel) {
-  return el(
-    "div",
-    { class: "strip-head" },
-    el("h2", { class: "strip-title" }, el("span", { class: "strip-index" }, index), title),
-    el("a", { class: "strip-link", href }, linkLabel),
-  );
-}
+import { SITE_NAME, SITE_WORDMARK, SITE_LOCATION, SITE_TAGLINE, DASHBOARD, BOOKING_URL } from "../config.js";
 
 function tile(href, imgUrl, meta, title) {
   return el(
@@ -30,30 +23,7 @@ function tile(href, imgUrl, meta, title) {
   );
 }
 
-const STRIPS = {
-  shop: {
-    title: "From the shop",
-    href: "#/shop",
-    link: "Browse all",
-    async load() {
-      const { products } = await queryProducts({ limit: 4 });
-      return products.map((p) =>
-        tile(`#/shop/p/${encodeURIComponent(p.slug)}`, p.media?.main?.image?.url, p.actualPriceRange?.minValue?.formattedAmount || "", p.name),
-      );
-    },
-  },
-  book: {
-    title: "Book a session",
-    href: "#/book",
-    link: "See all services",
-    async load() {
-      const { services } = await queryServices({ limit: 4 });
-      return services
-        .filter((s) => s.type !== "COURSE")
-        .slice(0, 4)
-        .map((s) => tile(`#/book/${encodeURIComponent(s.id)}`, s.media?.items?.[0]?.image ? mediaUrl(s.media.items[0].image) : null, s.tagLine || "", s.name));
-    },
-  },
+const EXTRA_STRIPS = {
   events: {
     title: "Upcoming events",
     href: "#/events",
@@ -74,57 +44,119 @@ const STRIPS = {
       return posts.map((p) => tile(`#/journal/${encodeURIComponent(p.slug)}`, p.media?.wixMedia?.image?.url, formatDate(p.firstPublishedDate), p.title));
     },
   },
+  shop: {
+    title: "From the shop",
+    href: "#/shop",
+    link: "Browse all",
+    async load() {
+      const { products } = await queryProducts({ limit: 4 });
+      return products.map((p) =>
+        tile(`#/shop/p/${encodeURIComponent(p.slug)}`, p.media?.main?.image?.url, p.actualPriceRange?.minValue?.formattedAmount || "", p.name),
+      );
+    },
+  },
+  book: {
+    title: "Experiences to book",
+    href: "#/book",
+    link: "See all",
+    async load() {
+      const { services } = await queryServices({ limit: 4 });
+      return services
+        .filter((s) => s.type !== "COURSE")
+        .slice(0, 4)
+        .map((s) => tile(`#/book/${encodeURIComponent(s.id)}`, s.media?.items?.[0]?.image ? mediaUrl(s.media.items[0].image) : null, s.tagLine || "", s.name));
+    },
+  },
 };
 
-export function renderHome(container, capabilities) {
-  const live = Object.entries(STRIPS).filter(([name]) => capabilities[name]?.installed);
-  const anyContent = live.some(([name]) => (capabilities[name].count ?? 1) > 0);
+function strip(index, { title, href, link, load }) {
+  const body = el("div", { class: "tile-row" }, skeleton("media"), skeleton("media"), skeleton("media"));
+  const section = el(
+    "section",
+    { class: "strip reveal" },
+    el("div", { class: "strip-head" }, el("h2", { class: "strip-title" }, el("span", { class: "strip-index" }, index), title), el("a", { class: "strip-link", href }, link)),
+    body,
+  );
+  load()
+    .then((tiles) => {
+      if (tiles.length) mount(body, tiles);
+      else section.remove();
+    })
+    .catch(() => section.remove());
+  return section;
+}
 
+export function renderHome(container, capabilities) {
   const hero = el(
     "section",
     { class: "hero" },
-    el("p", { class: "eyebrow reveal" }, "Welcome"),
-    el("h1", { class: "hero-title reveal" }, SITE_NAME),
+    el("p", { class: "eyebrow reveal" }, SITE_LOCATION),
+    el("h1", { class: "hero-title hero-numeral reveal" }, SITE_NAME),
+    el("p", { class: "hero-wordmark reveal" }, SITE_WORDMARK),
     el("p", { class: "hero-sub reveal" }, SITE_TAGLINE),
-    live.length > 0 &&
-      el(
-        "div",
-        { class: "hero-actions reveal" },
-        live.slice(0, 3).map(([name, strip]) => el("a", { class: "btn btn-ghost", href: strip.href }, strip.title)),
-      ),
+    el(
+      "div",
+      { class: "hero-actions reveal" },
+      BOOKING_URL && el("a", { class: "btn btn-primary", href: BOOKING_URL, target: "_blank", rel: "noopener" }, "Book your stay"),
+      el("a", { class: "btn btn-ghost", href: "#/stay" }, "The apartments"),
+      el("a", { class: "btn btn-ghost", href: "#/porto" }, "Discover Porto"),
+    ),
   );
 
-  if (!live.length || !anyContent) {
-    // Nothing connected or everything empty — honest owner-facing setup panel.
-    mount(
-      container,
-      hero,
-      emptyState({
-        title: live.length ? "Your content will appear here" : "Connect your business apps",
-        copy: live.length
-          ? "This site is wired to your Wix account. Add products, services, posts, or events in the Wix dashboard and they show up here instantly — no code changes needed."
-          : "Install Wix Stores, Bookings, Blog, or Events in your Wix dashboard and this site lights up with your live content automatically.",
-        linkHref: DASHBOARD.home,
-        linkLabel: "Open your Wix dashboard",
-      }),
-    );
-    // Still render strips for installed-but-empty apps' sake? No — the panel covers it.
-    return;
-  }
-
-  const strips = live
-    .filter(([name]) => (capabilities[name].count ?? 1) !== 0)
-    .map(([name, strip], i) => {
-      const body = el("div", { class: "tile-row" }, skeleton("media"), skeleton("media"), skeleton("media"));
-      strip
-        .load()
-        .then((tiles) => {
-          if (tiles.length) mount(body, tiles);
-          else body.closest(".strip")?.remove();
-        })
-        .catch(() => body.closest(".strip")?.remove());
-      return el("section", { class: "strip reveal" }, stripHead(String(i + 1).padStart(2, "0"), strip.title, strip.href, strip.link), body);
+  // Apartments strip — live from the Rooms collection; a setup panel when empty.
+  const roomsBody = el("div", { class: "tile-row" }, skeleton("media"), skeleton("media"), skeleton("media"));
+  const roomsStrip = el(
+    "section",
+    { class: "strip reveal" },
+    el("div", { class: "strip-head" }, el("h2", { class: "strip-title" }, el("span", { class: "strip-index" }, "01"), "The apartments"), el("a", { class: "strip-link", href: "#/stay" }, "See all six")),
+    roomsBody,
+  );
+  fetchRooms(6)
+    .then((rooms) => {
+      if (rooms.length) {
+        mount(
+          roomsBody,
+          rooms.map((r) => {
+            const facts = [r.sleeps && `Sleeps ${r.sleeps}`, r.size].filter(Boolean).join(" · ");
+            return tile(`#/stay/${encodeURIComponent(r._id)}`, cmsImageUrl(r.image), facts, r.title || "Apartment");
+          }),
+        );
+      } else {
+        mount(
+          roomsBody,
+          emptyState({
+            title: "Add your six apartments",
+            copy: 'Create a "Rooms" collection in the Wix CMS and they appear here instantly.',
+            linkHref: DASHBOARD.cms,
+            linkLabel: "Open CMS in Wix",
+          }),
+        );
+      }
+    })
+    .catch(() => {
+      mount(
+        roomsBody,
+        emptyState({
+          title: "Add your six apartments",
+          copy: 'Create a "Rooms" collection in the Wix CMS (Show content: Everyone) and they appear here instantly.',
+          linkHref: DASHBOARD.cms,
+          linkLabel: "Open CMS in Wix",
+        }),
+      );
     });
 
-  mount(container, hero, strips);
+  const portoStrip = el(
+    "section",
+    { class: "strip reveal porto-banner" },
+    el("p", { class: "eyebrow" }, "The city"),
+    el("h2", { class: "porto-banner-title" }, "Porto, from our doorstep"),
+    el("p", { class: "section-sub" }, "Casa da Música, Serralves, the Ribeira, and the Atlantic at Foz — a short guide to the city we call home."),
+    el("a", { class: "btn btn-ghost", href: "#/porto" }, "Read the guide"),
+  );
+
+  const extras = Object.entries(EXTRA_STRIPS)
+    .filter(([name]) => capabilities[name]?.installed && (capabilities[name].count ?? 1) !== 0)
+    .map(([, def], i) => strip(String(i + 2).padStart(2, "0"), def));
+
+  mount(container, hero, roomsStrip, portoStrip, extras);
 }
