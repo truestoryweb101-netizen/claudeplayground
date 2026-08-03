@@ -1,0 +1,10 @@
+{
+  "name": "wix-business-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Client-only frontend for a Wix-managed business — live Stores, Bookings, Blog, and Events over the Wix REST API.",
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes serve -l 3000 ."
+  }
+}
