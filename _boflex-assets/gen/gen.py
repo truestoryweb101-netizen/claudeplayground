@@ -18,7 +18,7 @@ IMPORTS = {
 
 # vector media ids (filled after the first wix origami upload-media run); a value that starts with http is still a URL
 ICONS = {
-    'arrow': 'https://raw.githubusercontent.com/truestoryweb101-netizen/claudeplayground/claude/project-thread-4rqj10/_boflex-assets/wix/arrow.svg',
+    'arrow': '3b1b2f_680adc20525c4bcf899c34449bdebfad.svg',
 }
 
 INK = 'var(--wst-base-2-color)'
