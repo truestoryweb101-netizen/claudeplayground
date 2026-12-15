@@ -260,10 +260,10 @@ def pg_sobre():
             img('rc%d-i' % i, im, alt, w=wd, h=h, wm=round(hm * w / hh), hm=hm, mode='fit', al='center'),
             box('rc%d-txt' % i, [
                 text('rc%d-h' % i, '<h3>%s</h3>' % t, 'h5'),
-                text('rc%d-p' % i, '<p>%s</p>' % d, 'p2', w=560, wm='100%'),
+                text('rc%d-p' % i, '<p>%s</p>' % d, 'p2'),
                 btn('rc%d-b' % i, l, 'link', w='max-content', **PDF(key)),
             ], gap=10, gapm=8, al='center'),
-        ], last=(i == len(rec)), cols=['--spx(220)', FR], colsm=[FR], cgap=40, gap=0, gapm=20,
+        ], last=(i == len(rec)), cols=['--spx(200)', 'minmax(0px, 1fr)'], colsm=[FR], cgap=40, gap=0, gapm=20,
             pad=(36, 0, 36, 0), padm=(28, 0, 28, 0)))
     distincoes = El('Section', 'sec-rc', bg=PAPER, children=[
         text('rc-h2', '<h2>Distinções</h2>', 'h2'),
