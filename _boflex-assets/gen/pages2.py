@@ -214,6 +214,9 @@ def pg_guia_uv():
 
 
 # ---------------------------------------------------------------- Contactos
+FORM_ID = '170ffaf9-cbc7-45a6-9cb1-db3d851220db'   # Wix Forms: "Pedido de orçamento"
+
+
 def pg_contactos():
     P = Page(MEDIA)
     cs = [('Propostas e orçamentos', 'comercial@boflex.pt', None),
@@ -244,8 +247,11 @@ def pg_contactos():
         ], gap=22, gapm=18),
         box('cd-form', [
             text('cf-h2', '<h2>Pedir orçamento ou informação</h2>', 'h4', fz=(30, 24, 1.2, 500)),
-            text('cf-p', '<p>Indique os produtos, as medidas, o acabamento e as quantidades. Respondemos por email.</p>', 'p2'),
-            btn('cf-b', 'Enviar email', 'primary', link='mailto:comercial@boflex.pt', w='max-content'),
+            text('cf-p', '<p>Respondemos por email com a proposta e o prazo de entrega.</p>', 'p2'),
+            raw('cf-form', '<FormApp id="cf-form" className="cf-form" formId="%s" />' % FORM_ID,
+                ["import { Form as FormApp } from '@origami-wrappers/FormsFormApp/form'"], w='100%', wm='100%',
+                style='.cf-form {\n    padding-top: 0px;\n    padding-bottom: 0px;\n    padding-inline-start: 0px;\n'
+                      '    padding-inline-end: 0px;\n    background: transparent;\n}'),
         ], gap=18, gapm=14, pad=(40, 40, 40, 40), padm=(24, 20, 24, 20), bg=PAPER),
     ], cols=[FR, 'minmax(0px, 1.15fr)'], colsm=[FR], cgap=80, gap=0, gapm=40, pad=(88, SIDE, 112, SIDE), padm=(48, SIDEM, 72, SIDEM))
 

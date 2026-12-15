@@ -334,6 +334,8 @@ class Page:
             return '%s<SvgImage id="%s" className="%s" decorative={true} svgId={%s} />' % (pad, el.id, el.id, svg_expr(kw['icon']))
         if k == 'Raw':
             self.raw_imports += list(kw['imports'])
+            if kw.get('style'):
+                self.S.append(kw['style'])
             return '\n'.join(pad + l if l else l for l in kw['jsx'].strip('\n').split('\n'))
         if k == 'BoxContainer':
             icid = el.id + '-ic'
