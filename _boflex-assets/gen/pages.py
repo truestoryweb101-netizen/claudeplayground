@@ -75,7 +75,7 @@ def pg_produtos():
         pad=(18, 0, 18, 0), padm=(16, 0, 16, 0)) for i, (n, c, u) in enumerate(fin, 1)]
     acabamentos = El('Section', 'sec-fin', bg=PAPER, children=[
         box('fin-txt', [
-            text('fin-h2', '<h2>Acabamentos</h2>', 'h2'),
+            text('fin-h2', '<h2>Acabamentos</h2>', 'h2', fz=(44, 32, 1.05, 300)),
             text('fin-p', '<p>O acabamento certo depende do ambiente onde a instalação vai ficar.</p>', 'p2',
                  fz=(18, 17, 1.6, 400), w=360, wm='100%'),
             btn('fin-b', 'Ler o guia de acabamentos', 'link', link=G_ACAB, w='max-content'),
