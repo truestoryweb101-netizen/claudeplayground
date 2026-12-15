@@ -3,6 +3,8 @@
 import re
 T = 'packages/site-app/src/global/themes/theme.css'
 s = open(T).read()
+import re as _re
+s = _re.sub(r'--contentMaxWidth:\s*\d+px', '--contentMaxWidth: 1600px', s)  # largura maxima do site (Joao, 15/12)
 i = s.index('@media (--variants-mqxfr2bo1)')
 d, m = s[:i], s[i:]
 
