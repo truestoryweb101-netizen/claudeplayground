@@ -91,7 +91,7 @@ MENU_D = """.comp-mu1byz6d .navbar {
     padding-inline-start: --spx(0);
     padding-inline-end: --spx(0);
     --container-align: center;
-    --menu-items-column-gap: --spx(34);
+    --menu-items-column-gap: --spx(15);
     --menu-items-row-gap: 6px;
     --vertical-dropdown-display: expandCollapse;
     --items-width: fitToText;

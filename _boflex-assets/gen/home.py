@@ -153,7 +153,7 @@ GUIAS = [('Caminhos de cabos', 'Sendzimir, zincado, HR, inox ou galvanizado a qu
 def guia(n, cat, title, last=False):
     r = 'gui%d' % n
     return ruled(r, [
-        text(r + '-t', '<h6>%s</h6>' % a('/guias-tecnicos', title), 'h6', fz=(23, 20, 1.28, 500), al='center', w=520, wm='100%'),
+        text(r + '-t', '<h6>%s</h6>' % a('/guias-tecnicos', title), 'h6', fz=(23, 20, 1.28, 500), al='center'),
         text(r + '-c', '<p>%s</p>' % cat, 'p3', al='center', w='max-content', hidem=True),
         icon(r + '-i', al='center'),
     ], last=last, cols=[FR, 'max-content', 'max-content'], colsm=[FR, 'max-content'], cgap=18, cgapm=16, gap=0, gapm=0,
@@ -171,33 +171,7 @@ guias = El('Section', 'sec-gui', children=[
 ], cols=[FR, 'minmax(0px, 1.7fr)'], colsm=[FR], cgap=80, gap=0, gapm=32, pad=SEC, padm=SECM)
 
 
-def crow(n, label, small, value, href, last=False):
-    r = 'ctc%d' % n
-    lab = [text(r + '-l', '<p>%s</p>' % label, 'p3', color='#D7DCE1', fz=(15, 15, 1.4, 400))]
-    if small:
-        lab.append(text(r + '-s', '<p>%s</p>' % small, 'p3', color='#D7DCE1', fz=(13, 13, 1.4, 400)))
-    return ruled(r, [
-        box(r + '-lab', lab, gap=2, gapm=2, al='center'),
-        text(r + '-v', '<p>%s</p>' % a(href, value), 'p1', color=WHITE, fz=(21, 19, 1.3, 500), al='center',
-             w='max-content', wm='max-content', js='end', jsm='start'),
-    ], last=last, color=W24, cols=[FR, 'max-content'], colsm=[FR], cgap=24, gap=0, gapm=4, pad=(20, 0, 20, 0), padm=(14, 0, 14, 0))
-
-
-contacto = El('Section', 'sec-ctc', bg=DARKER, bgimg='contacto-bg', bgfocal=(80, 60), bgopm=0.3, children=[
-    box('ctc-txt', [
-        text('ctc-h2', '<h2>Visite-nos em Gondomar</h2>', 'h2', color=WHITE),
-        text('ctc-p', '<p>Marque uma visita às nossas instalações ou peça uma proposta para a sua obra.</p>', 'p1', color=SOFT),
-        box('ctc-list', [
-            crow(1, 'Propostas e orçamentos', None, 'comercial@boflex.pt', 'mailto:comercial@boflex.pt'),
-            crow(2, 'Telefone', 'Chamada para rede móvel nacional', '(+351) 911 703 615', 'tel:+351911703615', last=True),
-        ], gap=0, gapm=0),
-        box('ctc-btns', [
-            btn('ctc-b1', 'Pedir orçamento', 'primary', link='/contactos', w='max-content'),
-            btn('ctc-b2', 'Ver localização', 'ondark', w='max-content',
-                link='https://www.google.com/maps/search/?api=1&query=Boflex+Componentes+El%C3%A9tricos%2C+Rua+das+Mimosas%2C+S%C3%A3o+Pedro+da+Cova'),
-        ], cols=['max-content', 'max-content'], colsm=['max-content'], cgap=14, gap=14, gapm=12, w='max-content', wm='max-content'),
-    ], gap=28, gapm=22, w=520, wm='100%'),
-], pad=(104, SIDE, 104, SIDE), padm=(72, SIDEM, 72, SIDEM))
+contacto = contacto_sec()
 
 write_page(P, [hero, marcas, produtos, empresa, downloads, guias, contacto],
            seo_title='Boflex | Caminhos de cabos, fixação e tubos para instalações elétricas',

@@ -285,7 +285,7 @@ class Page:
                     ('column-gap', v + 'column-gap)'), ('row-gap', v + 'row-gap)'),
                     ('padding-top', v + 'padding-top)'), ('padding-bottom', v + 'padding-bottom)'),
                     ('padding-inline-start', v + 'padding-left)'), ('padding-inline-end', v + 'padding-right)'),
-                    ('--content-horizontal-alignment', v + 'justify-content)'), ('--icon-position', 'row-reverse')]
+                    ('--content-horizontal-alignment', v + 'justify-content)'), ('--icon-position', 'row')]
             ov = dict(kw.get('xs', []))
             assert all(a in dict(own) for a in ov), ov
             body = ''.join('    %s: %s;\n' % (a, (ov[a] if isinstance(ov[a], str) else spx(ov[a])) if a in ov else b) for a, b in own)
