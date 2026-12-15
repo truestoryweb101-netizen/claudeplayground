@@ -137,8 +137,8 @@ def head(title, line, media, trail, extra=None, h1m=44, focal=(70, 50)):
             text('hd-p', '<p>%s</p>' % line, 'p1', color=SOFT, fz=(20, 18, 1.5, 400), w=600, wm='100%')]
     if extra is not None:
         kids.append(extra)
-    return El('Section', 'sec-head', bg=DARKER, bgimg=media, bgfocal=focal, bgopm=0.35, children=[
-        box('hd-main', kids, gap=22, gapm=16, pad=(132, SIDE, 52, SIDE), padm=(64, SIDEM, 40, SIDEM)),
+    return El('Section', 'sec-head', bleed=True, bg=DARKER, bgimg=media, bgfocal=focal, bgopm=0.35, children=[
+        box('hd-main', kids, gap=22, gapm=16, pad=(132, SIDE, 52, SIDE), padm=(64, SIDEM, 40, SIDEM), cap=True),
         box('hd-strip', [strip('hd-strip-i')], bg='#0E1114', bgo=0.6),
     ], gap=0, gapm=0)
 

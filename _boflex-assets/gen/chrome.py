@@ -316,8 +316,8 @@ bot = box('ftr-bot', [
         a('https://www.livroreclamacoes.pt/Inicio/', 'Livro de reclamações')), 'p3', color=ONDARK, fz=(14, 14, 1.4, 400),
         w='max-content', wm='100%', js='end', jsm='start', al='center'),
 ], cols=[FR, 'max-content'], colsm=[FR], cgap=32, gap=0, gapm=10, pad=(18, 0, 0, 0), padm=(18, 0, 0, 0), bd={'t': (1, W16)})
-body = box('ftr-body', [top, bot], gap=56, gapm=40, pad=(56, SIDE, 36, SIDE), padm=(44, SIDEM, 28, SIDEM))
-froot = El('Root', 'comp-mdr13kdg', children=[strip('ftr-strip', dark=True), body], section=True, bg=DARKER, gap=0, gapm=0)
+body = box('ftr-body', [top, bot], gap=56, gapm=40, pad=(56, SIDE, 36, SIDE), padm=(44, SIDEM, 28, SIDEM), cap=True)
+froot = El('Root', 'comp-mdr13kdg', children=[strip('ftr-strip', dark=True), body], section=True, bleed=True, bg=DARKER, gap=0, gapm=0)
 finner = P2.container(froot, 'comp-mdr13kdg', 12)
 fjsx = '\n'.join(P2.imports(["import { Footer } from '@wix/origami-system-components/Footer'",
                              "import { FooterSection } from '@wix/origami-system-components/FooterSection'",
