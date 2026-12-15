@@ -123,12 +123,21 @@ empresa = El('Section', 'sec-emp', children=[
 ], cols=['minmax(0px, 1.05fr)', FR], colsm=[FR], cgap=80, gap=0, gapm=36, pad=SEC, padm=SECM)
 
 
-def dl(n, title, desc, label, last=False):
+PDFS = {}
+_pf = os.path.join(GEN, 'pdf-ids.txt')
+if os.path.exists(_pf):
+    for _l in open(_pf):
+        if _l.strip():
+            _k, _u = _l.split(None, 1)
+            PDFS[_k] = _u.strip()
+
+
+def dl(n, title, desc, label, key, last=False):
     r = 'dl%d' % n
     return ruled(r, [
         text(r + '-h', '<h5>%s</h5>' % title, 'h5', color=WHITE),
         text(r + '-p', '<p>%s</p>' % desc, 'p2', color=ONDARK, w=480, wm='100%'),
-        btn(r + '-b', label, 'linkdark', w='max-content'),
+        btn(r + '-b', label, 'linkdark', w='max-content', **({'link': PDFS[key]} if key in PDFS else {})),
     ], last=last, color=W20, gap=10, gapm=8, pad=(28, 0, 22, 0), padm=(24, 0, 18, 0))
 
 
@@ -137,9 +146,9 @@ downloads = El('Section', 'sec-dl', bg=INK, children=[
         text('dl-h2', '<h2>Novidades para descarregar</h2>', 'h2', color=WHITE),
         box('dl-list', [
             dl(1, 'Acabamento HR', 'Acabamento de alta resistência, classe 8, sete vezes superior ao acabamento galvanizado '
-               'a quente. Reciclável.', 'Descarregar desdobrável HR (PDF)'),
+               'a quente. Reciclável.', 'Descarregar desdobrável HR (PDF)', 'Dobravel-HR'),
             dl(2, 'Tubos', 'Tubos em poliamida, polipropileno, metálicos e plásticos para aplicações interiores e exteriores.',
-               'Descarregar desdobrável Tubos (PDF)', last=True),
+               'Descarregar desdobrável Tubos (PDF)', 'Dobravel-Tubos', last=True),
         ], gap=0, gapm=0),
     ], gap=22, gapm=20, al='center'),
     img('dl-img', 'flyers', 'Desdobráveis da Boflex sobre o acabamento HR e sobre tubos', h=417, hm=262, mode='fit', al='center'),
