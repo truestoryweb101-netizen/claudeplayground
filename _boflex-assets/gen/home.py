@@ -20,7 +20,7 @@ def fam(n, name, count, href, first=False):
         pad=(18, 0, 18, 0), padm=(16, 0, 16, 0), bd={'t': (1, 'transparent' if first else W22)})
 
 
-hero = El('Section', 'sec-hero', bg=DARKER, bgimg='hero-bg', bgfocal=(70, 50), bgopm=0.55, children=[
+hero = El('Section', 'sec-hero', bleed=True, bg=DARKER, bgimg='hero-bg', bgfocal=(70, 50), bgopm=0.55, children=[
     box('hero-main', [
         box('hero-txt', [
             text('hero-h1', '<h1>Um caminho<br>de <span style="color:#F07D00;font-weight:600;">soluções</span></h1>', 'h1',
@@ -39,7 +39,7 @@ hero = El('Section', 'sec-hero', bg=DARKER, bgimg='hero-bg', bgfocal=(70, 50), b
             fam(3, 'Tubos', '11 produtos', '/tubos'),
         ], gap=0, gapm=0, pad=(6, 20, 6, 20), padm=(4, 16, 4, 16), bg='#0E1114', bgo=0.78, al='end'),
     ], cols=['minmax(0px, 1.75fr)', FR], colsm=[FR], cgap=64, gap=0, gapm=36,
-        pad=(204, SIDE, 56, SIDE), padm=(72, SIDEM, 36, SIDEM)),
+        pad=(204, SIDE, 56, SIDE), padm=(72, SIDEM, 36, SIDEM), cap=True),
     box('hero-strip', [strip('hero-strip-i')], bg='#0E1114', bgo=0.6),
 ], gap=0, gapm=0)
 

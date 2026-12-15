@@ -359,8 +359,9 @@ class Page:
         self.place_children(el, 'm', nm)
         td, _ = self.grid_target(kw, 'd', n)
         tm, _ = self.grid_target(kw, 'm', n)
-        if kw.get('section'):
-            mw = ('--content-max-width', 'var(--contentMaxWidth, 99999999999px)')
+        if kw.get('section') or kw.get('cap'):
+            # bleed: this section spans the whole screen (its children cap themselves with cap=True)
+            mw = ('--content-max-width', '99999999999px' if kw.get('bleed') else 'var(--contentMaxWidth, 99999999999px)')
             td, tm = list(td) + [mw], list(tm) + [mw]
         self.rule(self.L, icid, decl_d, td)
         self.rule(self.LM, icid, decl_m, tm)
