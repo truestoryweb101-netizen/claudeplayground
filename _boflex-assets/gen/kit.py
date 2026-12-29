@@ -241,6 +241,16 @@ def acab(p, sep=' · '):
     return sep.join(SHORT.get(x.strip(), x.strip()) for x in p['acabamentos'].split(',') if x.strip())
 
 
+def product_links(prods):
+    """slug -> link of each product's page: the CMS item page of the Produtos collection, whatever its URL prefix is."""
+    import glob
+    for rj in glob.glob(PAGES + '/*/*/route.json'):
+        if 'Produtos' in open(rj).read():
+            prefix = os.path.basename(os.path.dirname(os.path.dirname(rj)))
+            return {p['slug']: '/%s/%s' % (prefix, p['slug']) for p in prods}
+    return {}
+
+
 def pcard(r, p, link=None):
     med = nb(p['medidas_resumo'] or p['aplicacoes'] or p['tipo'])
     ac = acab(p)

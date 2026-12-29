@@ -14,7 +14,7 @@ G_ACAB = '/guias-tecnicos/acabamentos-caminhos-de-cabos'
 G_TIPOS = '/guias-tecnicos/tipos-de-caminho-de-cabos'
 G_UV = '/guias-tecnicos/tubos-para-exterior-uv'
 HOME_T = ('Início', '/')
-PLINKS = {}   # slug -> product page link, filled once the product pages exist
+PLINKS = product_links(PRODS)   # slug -> product page link
 
 
 def want(slug):

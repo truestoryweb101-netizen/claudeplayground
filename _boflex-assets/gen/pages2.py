@@ -11,7 +11,7 @@ BY = {p['slug']: p for p in PRODS}
 ONLY = set(sys.argv[1:])
 HOME_T = ('Início', '/')
 GUIAS_T = ('Guias técnicos', '/guias-tecnicos')
-PLINKS = {}
+PLINKS = product_links(PRODS)   # slug -> product page link
 
 GUIAS = [
     ('acabamentos-caminhos-de-cabos', 'Caminhos de cabos',
