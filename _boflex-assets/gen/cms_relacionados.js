@@ -1,6 +1,11 @@
-// Boflex, colecao Produtos: repoe o prefixo dos links em relacionadosLista.
+// Boflex, colecao Produtos: links de relacionadosLista e categoriaUrl.
 // Correr com o Wix MCP (ExecuteWixAPI, hasMutations true) no site Boflex.
-// O campo guarda uma lista Markdown: "- [Tampa](/produtos-1/tampa)".
+// ESTADO a 29/12/2026: os links ficaram RELATIVOS, porque o site provisorio vive em /boflex
+// e um link com "/" a frente sai da pasta do site (dava 404):
+//   relacionadosLista: "- [Tampa](tampa)"   (relativo a pagina de produto, serve qualquer prefixo)
+//   categoriaUrl:      "../caminhos-de-cabos"
+// O codigo abaixo e a versao antiga, que escreve um prefixo absoluto. Para voltar a por relativo:
+//   rel.replace(/\]\(\/[^\/)]+\/([^)]+)\)/g, "]($1)")  e  categoriaUrl = ".." + categoriaUrl
 // PREFIX tem de ser o prefixo real da pagina de item (a pasta em pages/<prefixo>/[...]).
 async () => {
   const PREFIX = "/produtos-1/";
