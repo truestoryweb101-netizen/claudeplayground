@@ -10,9 +10,10 @@ const width = parseInt(widthArg || '1440', 10);
 const conc = parseInt(concArg || '3', 10);
 const paths = fs.readFileSync(pathsFile, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean);
 
+// only what sits inside an entrance wrapper: the menu and the buttons keep hidden parts of their own
 const scan = () => {
   const out = [];
-  for (const el of document.querySelectorAll('main *, #SITE_PAGES *, [class]')) {
+  for (const el of document.querySelectorAll('interact-element, interact-element *')) {
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
     const cs = getComputedStyle(el);
