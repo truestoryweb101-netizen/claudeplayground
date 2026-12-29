@@ -133,7 +133,9 @@ def sections():
             text('pr-rf-h', '<h2>Referências e medidas</h2>', 'h2', fz=H2, al='end'),
             bt('pr-rf-n', 'tabelaNota', 'p', PH['nota'], 'p2', fz=(18, 17, 1.55, 400), w=540, wm='100%', al='end'),
         ], cols=[FR, FR], colsm=[FR], cgap=64, gap=0, gapm=12),
-        md('pr-tab', 'tabela', PH['tabela'], hide='semTabela'),
+        # the table keeps a readable width; on a narrow screen its box scrolls sideways
+        box('pr-tabw', [md('pr-tab', 'tabela', PH['tabela'], minw='780px')], scrollx=True, hidewhen='semTabela',
+            gap=0, gapm=0),
     ], gap=44, gapm=26, pad=(104, SIDE, 104, SIDE), padm=(64, SIDEM, 64, SIDEM))
 
     rel = El('Section', 'sec-rel', bg=PAPER, children=[

@@ -128,13 +128,18 @@ class Page:
         self.provider = None    # (wrapper folder, component name) of the page's CMS provider
 
     # ---------- css helpers
-    def rule(self, buf, sel, decls, target=None):
+    def rule(self, buf, sel, decls, target=None, overflow=None):
         lines = ['.%s {' % sel]
         for k, v in decls:
             lines.append('    %s: %s;' % (k, v))
         if target:
             lines.append('    @origami-target internal-container-content-wrapper {')
             for k, v in target:
+                lines.append('        %s: %s;' % (k, v))
+            lines.append('    }')
+        if overflow:
+            lines.append('    @origami-target internal-container-overflow-wrapper {')
+            for k, v in overflow:
                 lines.append('        %s: %s;' % (k, v))
             lines.append('    }')
         lines.append('}')
@@ -154,7 +159,7 @@ class Page:
         h = kw['hm'] if (bp == 'm' and 'hm' in kw) else kw.get('h')
         d.append(('height', spx(h) if h is not None else 'auto'))
         mh = kw.get('minhm', kw.get('minh')) if bp == 'm' else kw.get('minh')
-        d += [('min-width', '0px'), ('min-height', spx(mh) if mh is not None else '0px'),
+        d += [('min-width', kw.get('minw', '0px')), ('min-height', spx(mh) if mh is not None else '0px'),
               ('align-self', kw.get('al' + sfx, kw.get('al', 'start'))),
               ('justify-self', kw.get('js' + sfx, kw.get('js', 'start'))),
               ('position', 'relative')]
@@ -401,8 +406,10 @@ class Page:
             # bleed: this section spans the whole screen (its children cap themselves with cap=True)
             mw = ('--content-max-width', '99999999999px' if kw.get('bleed') else 'var(--contentMaxWidth, 99999999999px)')
             td, tm = list(td) + [mw], list(tm) + [mw]
-        self.rule(self.L, icid, decl_d, td)
-        self.rule(self.LM, icid, decl_m, tm)
+        # scrollx: the box scrolls sideways when a child is wider than it (a child with minw)
+        ov = [('overflow-x', 'auto'), ('overflow-y', 'hidden')] if kw.get('scrollx') else None
+        self.rule(self.L, icid, decl_d, td, ov)
+        self.rule(self.LM, icid, decl_m, tm, ov)
         bgxml = ''
         if kw.get('bg') or kw.get('bgimg'):
             bgxml = ' backgroundLayer={[%s]}' % self.bg(icid + '-bg', kw)
