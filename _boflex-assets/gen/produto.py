@@ -20,7 +20,7 @@ PH = {   # placeholders: the editor shows these while no item is loaded
     'material': 'Chapa de aço laminado.',
     'aplicacoes': 'Interiores secos sem contaminantes agressivos.',
     'normas': 'UNE-EN 61537 (nível de perfuração B)',
-    'car': '- Aba 35 mm\n- Comprimento 3000 mm\n- Encaixe direto entre troços, sem uniões',
+    'car': 'Aba 35 mm\nComprimento 3000 mm\nEncaixe direto entre troços, sem uniões',
     'nota': '12 referências. Para pedir orçamento, indique as referências e as quantidades.',
     'tabela': '| Referência | Medidas | Acabamento | Peso (kg/m) |\n| --- | --- | --- | --- |\n| P0310S | 100 x 35 mm | Sendzimir | 0,92 |\n| P0315S | 150 x 35 mm | Sendzimir | 1,21 |',
     'rel': '- [Tampa](/produto/tampa)\n- [Curva 90º](/produto/curva-90)',
@@ -37,12 +37,12 @@ def bt(tid, key, tag, ph, slot='p2', **kw):
     return text(tid, '<%s>%s</%s>' % (tag, ph, tag), slot, bind=(key, tag), **kw)
 
 
-def md(mid, key, ph, hide=None, **kw):
+def md(mid, key, ph, hide=None, theme='brand', **kw):
     """Markdown block bound to a CMS text field: tables and lists, which a text element cannot hold."""
     cls = 'className="%s"' % mid
     if hide:
         cls = "className={['%s', { 'wix-visibility-collapsed': %s }]}" % (mid, cx(hide))
-    jsx = '<MarkdownBlock id="%s" %s theme="light" content={%s} />' % (mid, cls, cx(key, js(ph)))
+    jsx = '<MarkdownBlock id="%s" %s theme="%s" content={%s} />' % (mid, cls, theme, cx(key, js(ph)))
     sides = ''.join('    border-%s: 0px solid;\n' % s for s in ('top', 'bottom', 'inline-start', 'inline-end'))
     pads = ''.join('    padding-%s: 0px;\n' % s for s in ('top', 'bottom', 'inline-start', 'inline-end'))
     rads = ''.join('    border-%s-radius: 0px;\n' % s for s in ('start-start', 'start-end', 'end-start', 'end-end'))
@@ -71,8 +71,8 @@ def frow(r, label, value, hide=None, last=False):
         pad=(22, 0, 22, 0), padm=(16, 0, 16, 0), **kw)
 
 
-def fval(r, key, ph):
-    return bt(r + '-v', key, 'p', ph, 'p2', color=MUTED, fz=(17, 16, 1.6, 400), w=640, wm='100%')
+def fval(r, key, ph, **kw):
+    return bt(r + '-v', key, 'p', ph, 'p2', color=MUTED, fz=(17, 16, 1.6, 400), **kw)
 
 
 def sections():
@@ -123,7 +123,9 @@ def sections():
             frow('pr-r2', 'Material', fval('pr-r2', 'material', PH['material']), hide='semMaterial'),
             frow('pr-r3', 'Aplicações', fval('pr-r3', 'aplicacoes', PH['aplicacoes'])),
             frow('pr-r4', 'Normas e ensaios', fval('pr-r4', 'normas', PH['normas']), hide='semNormas'),
-            frow('pr-r5', 'Características', md('pr-car', 'caracteristicasLista', PH['car']), last=True),
+            # one characteristic per line in the CMS field: pre-line keeps the line breaks
+            frow('pr-r5', 'Características', fval('pr-r5', 'caracteristicasLista', PH['car'],
+                                                  style='.pr-r5-v {\n    white-space: pre-line;\n}'), last=True),
         ], gap=0, gapm=0),
     ], cols=[FR, 'minmax(0px, 2.2fr)'], colsm=[FR], cgap=72, gap=0, gapm=24,
         pad=(104, SIDE, 104, SIDE), padm=(64, SIDEM, 64, SIDEM))
