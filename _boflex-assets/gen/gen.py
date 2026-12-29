@@ -95,6 +95,11 @@ def box(id, children, **kw):
     return El('BoxContainer', id, children=children, **kw)
 
 
+def cx(key, ph=None):
+    """A field of the dynamic page's current CMS item, as a binding. ph: placeholder, already a JS literal."""
+    return "ctx('currentItem.fields.%s.value', { from: useCmsContext%s })" % (key, '' if ph is None else ', placeholder: ' + ph)
+
+
 SLOT = {
     'h1': 'heading-1', 'h2': 'heading-2', 'h3': 'heading-3', 'h4': 'heading-4',
     'h5': 'heading-5', 'h6': 'heading-6', 'p1': 'paragraph-1', 'p2': 'paragraph-2', 'p3': 'paragraph-3',
@@ -119,6 +124,8 @@ class Page:
         self.rows = 0
         self.uses_svg = False
         self.raw_imports = []
+        self.bound = False      # True once an element binds to CMS data
+        self.provider = None    # (wrapper folder, component name) of the page's CMS provider
 
     # ---------- css helpers
     def rule(self, buf, sel, decls, target=None):
@@ -242,8 +249,25 @@ class Page:
                  ('--borderEndStartRadius', r), ('--borderEndEndRadius', r), ('--boxShadow', 'none')]
         self.rule(self.S, icid, decl)
 
-    # ---------- element emit
+    def cls(self, el):
+        """className attribute; hidewhen=<boolean CMS field> collapses the element when that field is true."""
+        hw = el.kw.get('hidewhen')
+        if not hw:
+            return 'className="%s"' % el.id
+        self.bound = True
+        return "className={['%s', { 'wix-visibility-collapsed': %s }]}" % (el.id, cx(hw))
+
     def emit(self, el, ind):
+        out = self.emit1(el, ind)
+        if el.kind != 'Raw':
+            if el.kw.get('style'):
+                self.S.append(el.kw['style'])
+            if el.kw.get('stylem'):
+                self.SM.append(el.kw['stylem'])
+        return out
+
+    # ---------- element emit
+    def emit1(self, el, ind):
         pad = ' ' * ind
         k = el.kind
         self.used.add(k)
@@ -269,7 +293,11 @@ class Page:
             if declm:
                 self.rule(self.SM, el.id, declm)
             rt = {'html': kw['html'], 'id': 'dataItem-' + el.id, 'type': 'Builder.RichText'}
-            return '%s<WRichText id="%s" className="%s" richText={%s} />' % (pad, el.id, el.id, json.dumps(rt, ensure_ascii=False))
+            val = json.dumps(rt, ensure_ascii=False)
+            if kw.get('bind'):   # (CMS field, html tag): the field's text in that tag; the html above is the placeholder
+                self.bound = True
+                val = "fn(textToRichText, %s, textEnum('%s'), { placeholder: %s })" % (cx(kw['bind'][0]), kw['bind'][1], val)
+            return '%s<WRichText id="%s" %s richText={%s} />' % (pad, el.id, self.cls(el), val)
         if k == 'Button':
             s, lc, fill, bc, hov = VARIANT[kw['variant']]
             v = 'var(--wst-button-%s-' % s
@@ -303,15 +331,21 @@ class Page:
             self.S.append('.%s:hover .label {\n    text-decoration-line: none;\n    color: %s;\n}' % (el.id, hl))
             lka = ' link={%s}' % json.dumps(link_json(kw['link'], el.id)) if kw.get('link') else ''
             lab = json.dumps(kw['label'], ensure_ascii=False)
+            if kw.get('bindlabel'):
+                self.bound = True
+                lab = cx(kw['bindlabel'], lab)
+            if kw.get('bindlink'):
+                self.bound = True
+                lka = ' link={%s}' % cx(kw['bindlink'], json.dumps(link_json(kw['link'], el.id)))
             if not fill or kw.get('noicon'):
-                return '%s<Button id="%s" className="%s" label={%s}%s />' % (pad, el.id, el.id, lab, lka)
+                return '%s<Button id="%s" %s label={%s}%s />' % (pad, el.id, self.cls(el), lab, lka)
             self.uses_svg = True
             for buf, ref in ((self.S, DW), (self.SM, MW)):
                 buf.append('.%s .animated-icon.animated-icon {\n    --spx-ref-width: %d;\n    --spx-resolver-type: scale;\n'
                            '    --fill: %s;\n    --size: --spx(%d);\n}' % (el.id, ref, fill, kw.get('isz', 34)))
             self.S.append('.%s:hover .animated-icon.animated-icon {\n    --fill: %s;\n}' % (el.id, hi))
             ep = '{ animatedIcon: { svg: %s } }' % svg_expr('arrow')
-            return '%s<Button id="%s" className="%s" label={%s}%s elementProps={%s} />' % (pad, el.id, el.id, lab, lka, ep)
+            return '%s<Button id="%s" %s label={%s}%s elementProps={%s} />' % (pad, el.id, self.cls(el), lab, lka, ep)
         if k == 'Image':
             uri, w, h = self.media[kw['media']]
             decl = []
@@ -325,8 +359,12 @@ class Page:
                     'alt': kw.get('alt', ''), 'type': 'Builder.Image'}
             lka = ' link={%s}' % json.dumps(link_json(kw['link'], el.id)) if kw.get('link') else ''
             dec = ' decorative={true}' if not kw.get('alt') else ''
-            return '%s<Image id="%s" className="%s" displayMode={%s}%s image={%s}%s />' % (
-                pad, el.id, el.id, json.dumps(kw.get('mode', 'fill')), dec, json.dumps(data, ensure_ascii=False), lka)
+            val = json.dumps(data, ensure_ascii=False)
+            if kw.get('bind'):   # CMS image field; the media above is the placeholder
+                self.bound = True
+                val = cx(kw['bind'], val)
+            return '%s<Image id="%s" %s displayMode={%s}%s image={%s}%s />' % (
+                pad, el.id, self.cls(el), json.dumps(kw.get('mode', 'fill')), dec, val, lka)
         if k == 'SvgImage':
             self.uses_svg = True
             if kw['color']:
@@ -340,7 +378,7 @@ class Page:
         if k == 'BoxContainer':
             icid = el.id + '-ic'
             inner = self.container(el, icid, ind + 8)
-            return '%s<BoxContainer id="%s" className="%s" children={\n%s\n%s} />' % (pad, el.id, el.id, inner, pad)
+            return '%s<BoxContainer id="%s" %s children={\n%s\n%s} />' % (pad, el.id, self.cls(el), inner, pad)
         raise ValueError(k)
 
     def container(self, el, icid, ind):
@@ -395,10 +433,16 @@ class Page:
         for imp in self.raw_imports:
             if imp not in out:
                 out.append(imp)
+        names = ['ctx', 'fn', 'textEnum'] if self.bound else []
         if self.uses_svg:
-            for imp in ("import { media } from '@wix/sdk'", "import { svg } from '@wix/origami-runtime'"):
-                if imp not in out:
-                    out.append(imp)
+            out.append("import { media } from '@wix/sdk'")
+            names.append('svg')
+        if names:
+            out.append("import { %s } from '@wix/origami-runtime'" % ', '.join(names))
+        if self.bound:
+            folder, comp = self.provider
+            out.append("import { %s, useCmsContext } from '@origami-wrappers/companionApp/%s'" % (comp, folder))
+            out.append("import { textToRichText } from '@origami-wrappers/viewer_core_services/datatypeconversions'")
         return out
 
     def build(self, page_head, sections, header_id, footer_id):
