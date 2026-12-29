@@ -2,7 +2,7 @@
 """Northflow page generator for Wix Studio Two (origami) pages, Boflex build.
 Builds structure.jsx, layout.css, style.css from a Python spec.
 Desktop canvas 1440, mobile 390. Grid-only layouts."""
-import json, math
+import json, math, re
 
 DW, MW = 1440, 390
 MQ = '--variants-mqxfr2bo1'
@@ -125,7 +125,83 @@ class Page:
         self.uses_svg = False
         self.raw_imports = []
         self.bound = False      # True once an element binds to CMS data
+        self.I = []             # entrances, written to servicesConfigs/interactions.ts
+        self.tag = 'pg'         # page name, keeps effect ids unique across the site
+        self.motion = True      # False: a page with no entrances
         self.provider = None    # (wrapper folder, component name) of the page's CMS provider
+
+    # ---------- motion
+    def enter(self, cid, typ='FadeIn', params=None, dur=800, delay=0, thr=0.15):
+        """One entrance per component, played once when it scrolls into view."""
+        fx = {'key': cid, 'selector': '.' + cid, 'effectId': 'effects-%s-%s-in' % (self.tag, cid), 'fill': 'backwards',
+              'delay': delay, 'duration': dur, 'namedEffect': dict({'type': typ}, **(params or {}))}
+        self.I.append({'trigger': 'viewEnter', 'key': cid, 'selector': '.' + cid, 'params': {'threshold': thr}, 'effects': [fx]})
+
+    def walk(self, el):
+        yield el
+        for c in el.children:
+            yield from self.walk(c)
+
+    def auto_motion(self, sec):
+        """Quiet fades only, played once: the section's first heading, then either its one or two photos
+        or its row of cards (a short stagger across the columns). An explicit enter= on an element wins.
+        Never a large wrapper: an element taller than the screen may never reach its threshold and would stay hidden."""
+        if not self.motion or sec.kw.get('still'):
+            return
+        els = list(self.walk(sec))
+        done = set()
+
+        def add(el, **k):
+            if el.id in done or el.kw.get('enter') is False:
+                return
+            done.add(el.id)
+            self.enter(el.id, **k)
+
+        explicit = [e for e in els if isinstance(e.kw.get('enter'), dict)]
+        for e in explicit:
+            add(e, **e.kw['enter'])
+        head = next((e for e in els if e.kind == 'WRichText' and re.match(r'\s*<h([12])\b[^>]*>.*</h\1>\s*$', str(e.kw.get('html', '')), re.S)), None)
+        imgs = [e for e in els if e.kind == 'Image' and not str(e.kw.get('media', '')).startswith('strip')]
+        group = None
+        if not explicit and not 1 <= len(imgs) <= 2:
+            for e in els:
+                if e.kw.get('enter') is False or len(e.children) < 3:
+                    continue
+                if all(c.kind == 'BoxContainer' and 2 <= sum(1 for _ in self.walk(c)) <= 20 for c in e.children):
+                    group = e
+                    break
+        inside = set()
+        if group is not None:
+            for c in group.children:
+                inside.update(x.id for x in self.walk(c))
+        if head is not None and head.id not in inside:
+            add(head, dur=700)
+        if explicit:
+            return
+        if group is None:
+            for i, e in enumerate(imgs[:2] if 1 <= len(imgs) <= 2 else []):
+                add(e, dur=1000, delay=100 + 150 * i)
+            return
+        ncols = max(1, len(group.kw.get('cols') or [1]))
+        for i, c in enumerate(group.children):
+            add(c, dur=600, delay=70 * (i % ncols))
+
+    def interactions_ts(self):
+        def lit(v, ind):
+            pad = ' ' * ind
+            if isinstance(v, dict):
+                rows = ['%s    %s: %s' % (pad, k if re.match(r'^[A-Za-z_]\w*$', k) else "'%s'" % k, lit(x, ind + 4)) for k, x in v.items()]
+                return '{\n' + ',\n'.join(rows) + '\n' + pad + '}' if rows else '{}'
+            if isinstance(v, list):
+                rows = ['%s    %s' % (pad, lit(x, ind + 4)) for x in v]
+                return '[\n' + ',\n'.join(rows) + '\n' + pad + ']' if rows else '[]'
+            if isinstance(v, bool):
+                return 'true' if v else 'false'
+            if isinstance(v, (int, float)):
+                return repr(v)
+            return "'%s'" % str(v).replace("'", "\\'")
+        return ("import type {IInteractionsServiceConfig} from '@wix/site-service-interactions'\n\n"
+                'export const interactions: IInteractionsServiceConfig = ' + lit({'effects': {}, 'interactions': self.I}, 0) + '\n')
 
     # ---------- css helpers
     def rule(self, buf, sel, decls, target=None, overflow=None):
@@ -420,6 +496,7 @@ class Page:
             pad, icid, icid, bgxml, kids, pad)
 
     def section(self, el):
+        self.auto_motion(el)
         self.rows += 1
         row = self.rows + 1  # header is row 1
         sid = el.id

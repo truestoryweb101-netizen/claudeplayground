@@ -32,6 +32,21 @@ def _pascal(slug):
     return ''.join(p.capitalize() for p in re.split(r'[^A-Za-z0-9]+', slug) if p)
 
 
+def write_interactions(P, pdir):
+    """Write the page's entrances beside structure.jsx, and the import the preview needs."""
+    if not P.I:
+        return
+    sc = pdir + '/servicesConfigs'
+    os.makedirs(sc, exist_ok=True)
+    open(sc + '/interactions.ts', 'w').write(P.interactions_ts())
+    idx = open(sc + '/index.ts').read() if os.path.exists(sc + '/index.ts') else 'export default {}\n'
+    if "'./interactions'" not in idx:
+        body = re.search(r'export default \{(.*)\}\s*$', idx, re.S).group(1).strip()
+        rows = ["    '@wix/site-service-interactions': interactions"] + (['    ' + body] if body else [])
+        idx = "import {interactions} from './interactions'\n" + idx[:idx.index('export default')] + 'export default {\n' + ',\n'.join(rows) + '\n}\n'
+        open(sc + '/index.ts', 'w').write(idx)
+
+
 def write_page(P, sections, slug=None, page_id=HOME_ID, title='Home', seo_title='', seo_desc=''):
     """slug None = home page. Other slugs create or overwrite pages/<slug>/."""
     src = open(HOME + '/structure.jsx').read()
@@ -51,6 +66,7 @@ def write_page(P, sections, slug=None, page_id=HOME_ID, title='Home', seo_title=
     head = re.sub(r"descriptionSEO: '[^']*'", lambda m: "descriptionSEO: %s" % json.dumps(seo_desc, ensure_ascii=False), head)
     header_id = re.search(r"import (Header_\w+)", src).group(1)
     footer_id = re.search(r"import (Footer_\w+)", src).group(1)
+    P.tag = (slug or 'home').replace('/', '-')
     jsx, nrows = P.build(head, sections, header_id, footer_id)
     if slug is not None and '/' in slug:
         jsx = jsx.replace("'../../global/", "'" + '../' * (2 + slug.count('/')) + "global/")
@@ -91,11 +107,12 @@ def write_page(P, sections, slug=None, page_id=HOME_ID, title='Home', seo_title=
                 if '/' in slug:
                     s = s.replace("'../../../global/", "'" + '../' * (3 + slug.count('/')) + "global/")
                 open(pdir + '/_generated/' + f.replace('Home', name), 'w').write(s)
+    write_interactions(P, pdir)
     open(pdir + '/structure.jsx', 'w').write(jsx)
     open(pdir + '/layout.css', 'w').write(layout)
     open(pdir + '/style.css', 'w').write(style)
     json.dump(um, open(pdir + '/unmapped.json', 'w'), indent=4, ensure_ascii=False)
-    print('ok', slug or 'home', nrows, len(jsx), len(layout), len(style))
+    print('ok', slug or 'home', nrows, len(jsx), len(layout), len(style), 'motion', len(P.I))
 
 
 # ---------- shared pieces

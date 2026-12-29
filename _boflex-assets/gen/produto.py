@@ -124,7 +124,7 @@ def sections():
             frow('pr-r3', 'Aplicações', fval('pr-r3', 'aplicacoes', PH['aplicacoes'])),
             frow('pr-r4', 'Normas e ensaios', fval('pr-r4', 'normas', PH['normas']), hide='semNormas'),
             frow('pr-r5', 'Características', fval('pr-r5', 'caracteristicasLista', PH['car']), last=True),
-        ], gap=0, gapm=0),
+        ], gap=0, gapm=0, enter=False),
     ], cols=[FR, 'minmax(0px, 2.2fr)'], colsm=[FR], cgap=72, gap=0, gapm=24,
         pad=(104, SIDE, 104, SIDE), padm=(64, SIDEM, 64, SIDEM))
 
@@ -174,6 +174,7 @@ def main():
     P = Page(MEDIA)
     P.provider = PROVIDER
     P.bound = True
+    P.tag = 'produto'
     jsx, nrows = P.build('    <%s>\n    %s' % (PROVIDER[1], head), sections(), hdr.group(1), ftr.group(1))
     jsx = jsx.replace("'../../global/", "'../../../global/")
     tail = '\n    </Page>\n)\n'
@@ -196,11 +197,12 @@ def main():
 
     um = json.load(open(pdir + '/unmapped.json'))
     um['components'] = {}
+    write_interactions(P, pdir)
     open(pdir + '/structure.jsx', 'w').write(jsx)
     open(pdir + '/layout.css', 'w').write(layout)
     open(pdir + '/style.css', 'w').write(style)
     json.dump(um, open(pdir + '/unmapped.json', 'w'), indent=4, ensure_ascii=False)
-    print('ok', pdir, nrows, len(jsx), len(layout), len(style))
+    print('ok', pdir, nrows, len(jsx), len(layout), len(style), 'motion', len(P.I))
 
 
 if __name__ == '__main__':

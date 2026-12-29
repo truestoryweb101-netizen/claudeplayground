@@ -74,7 +74,7 @@ def article(slug, page_id, short, title, meta, lead, table, blocks, rel, rel_tit
         text('tb-r%d-b' % i, '<p>%s</p>' % y, 'p2', fz=(17, 15, 1.5, 400)),
     ], cols=TC, colsm=TC, cgap=16, cgapm=12, gap=0, gapm=0, pad=(14, 16, 14, 16), padm=(12, 12, 12, 12),
         bd={'t': (1, LINE)}) for i, (x, y) in enumerate(trs, 1)]
-    tbl = box('tb', [thead] + tbody, gap=0, gapm=0, bd={'t': ALL, 'b': ALL, 'l': ALL, 'r': ALL})
+    tbl = box('tb', [thead] + tbody, gap=0, gapm=0, bd={'t': ALL, 'b': ALL, 'l': ALL, 'r': ALL}, enter=False)
     body = [
         text('ar-h1', '<h1>%s</h1>' % title, 'h4', fz=(50, 31, 1.08, 500), ls='-0.005em'),
         text('ar-meta', '<p>%s</p>' % meta, 'p3'),

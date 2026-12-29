@@ -55,7 +55,7 @@ def marca(key, name, h):
 
 marcas = El('Section', 'sec-mar', children=[
     text('mar-t', '<p>Marcas que representamos</p>', 'p3', fz=(15, 15, 1.35, 500), al='center', w=130, wm='100%'),
-    box('mar-logos', [marca(*m) for m in MARCAS], cols=[FR] * 8, colsm=[FR, FR], cgap=20, cgapm=24, gap=0, gapm=30, al='center'),
+    box('mar-logos', [marca(*m) for m in MARCAS], cols=[FR] * 8, colsm=[FR, FR], cgap=20, cgapm=24, gap=0, gapm=30, al='center', enter=dict(dur=800)),
 ], cols=['max-content', FR], colsm=[FR], cgap=48, gap=0, gapm=28, pad=(44, SIDE, 44, SIDE), padm=(40, SIDEM, 40, SIDEM))
 
 
@@ -72,7 +72,7 @@ def tile(t, title, desc, count, media_key, href, h):
                 w=52, h=52, wm=48, hm=48, al='end', rows=['1fr'], rowsm=['1fr']),
         ], cols=[FR, 'max-content'], colsm=[FR, 'max-content'], cgap=24, cgapm=16, gap=0, gapm=0, al='end'),
     ], rows=['auto', '1fr'], rowsm=['auto', '1fr'], gap=0, gapm=0, pad=(28, 30, 28, 30), padm=(20, 20, 20, 20),
-        bg=DARKER, bgimg=media_key, h=h, hm=320)
+        bg=DARKER, bgimg=media_key, h=h, hm=320, enter=dict(dur=700, delay={'til1': 0, 'til2': 120, 'til3': 240}[t]))
 
 
 produtos = El('Section', 'sec-prod', bg=PAPER, children=[
