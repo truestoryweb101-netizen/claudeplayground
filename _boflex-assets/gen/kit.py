@@ -253,7 +253,8 @@ def pcard(r, p, link=None):
         box(r + '-ph', [img(r + '-i', 'p-' + p['slug'], p['titulo'], h=206, hm=127, mode='fit', **({'link': link} if link else {}))],
             bg=WHITE, bd={'b': ALL}),
         box(r + '-tx', info, gap=6, gapm=4, pad=(18, 20, 20, 20), padm=(14, 14, 16, 14)),
-    ], gap=0, gapm=0, bg=WHITE, bd={'t': ALL, 'b': ALL, 'l': ALL, 'r': ALL}, al='stretch')
+    ], gap=0, gapm=0, bg=WHITE, bd={'t': ALL, 'b': ALL, 'l': ALL, 'r': ALL}, al='stretch',
+        rows=['auto', '1fr'], rowsm=['auto', '1fr'])
 
 
 def pgrid(gid, prefix, ps, links=None):
