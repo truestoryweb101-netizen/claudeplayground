@@ -123,9 +123,7 @@ def sections():
             frow('pr-r2', 'Material', fval('pr-r2', 'material', PH['material']), hide='semMaterial'),
             frow('pr-r3', 'Aplicações', fval('pr-r3', 'aplicacoes', PH['aplicacoes'])),
             frow('pr-r4', 'Normas e ensaios', fval('pr-r4', 'normas', PH['normas']), hide='semNormas'),
-            # one characteristic per line in the CMS field: pre-line keeps the line breaks
-            frow('pr-r5', 'Características', fval('pr-r5', 'caracteristicasLista', PH['car'],
-                                                  style='.pr-r5-v {\n    white-space: pre-line;\n}'), last=True),
+            frow('pr-r5', 'Características', fval('pr-r5', 'caracteristicasLista', PH['car']), last=True),
         ], gap=0, gapm=0),
     ], cols=[FR, 'minmax(0px, 2.2fr)'], colsm=[FR], cgap=72, gap=0, gapm=24,
         pad=(104, SIDE, 104, SIDE), padm=(64, SIDEM, 64, SIDEM))
