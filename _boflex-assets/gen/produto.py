@@ -20,7 +20,7 @@ PH = {   # placeholders: the editor shows these while no item is loaded
     'material': 'Chapa de aço laminado.',
     'aplicacoes': 'Interiores secos sem contaminantes agressivos.',
     'normas': 'UNE-EN 61537 (nível de perfuração B)',
-    'car': 'Aba 35 mm\nComprimento 3000 mm\nEncaixe direto entre troços, sem uniões',
+    'car': 'Aba 35 mm · Comprimento 3000 mm · Encaixe direto entre troços, sem uniões',
     'nota': '12 referências. Para pedir orçamento, indique as referências e as quantidades.',
     'tabela': '| Referência | Medidas | Acabamento | Peso (kg/m) |\n| --- | --- | --- | --- |\n| P0310S | 100 x 35 mm | Sendzimir | 0,92 |\n| P0315S | 150 x 35 mm | Sendzimir | 1,21 |',
     'rel': '- [Tampa](/produto/tampa)\n- [Curva 90º](/produto/curva-90)',
